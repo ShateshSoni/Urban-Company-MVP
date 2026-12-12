@@ -6,7 +6,7 @@ const BookingCare = (() => {
     const s=service.toLowerCase(),t=title.toLowerCase(),price=Math.max(0,Number(amount)||0);
     const inspection=/consultation|inspection|diagnosis|visit charge/.test(t);
     const beauty=/salon|spa|massage|hair studio|makeup/.test(s);
-    const repair=/repair|electrician|plumber|carpenter|fan installation|furniture assembly|festival lights/.test(s);
+    const repair=/air purifier service|water purifier service|repair|electrician|plumber|carpenter|fan installation|furniture assembly|festival lights/.test(s);
     const supplied=/native|wall panels/.test(s)&&!/repair|service/.test(t);
     const painting=/painting|polish|grouting|sealing/.test(s);
     let rate=inspection||repair?0:supplied?.9:beauty?(/haircut|trim|thread|shav/.test(t)?.1:.25):painting?.4:/pest|cockroach|termite|ants/.test(s)?.2:.1;

@@ -15,6 +15,7 @@ const reloaded=C.priceItem(scope,JSON.parse(JSON.stringify(own)),quote);
 assert.equal(reloaded.price,own.price,'Reload must not apply the discount twice');
 const repair=T.scope('AC Service & Repair','AC inspection');
 const r=C.priceItem(repair,{price:299,qty:1,ownProducts:true},T.quote(repair,{}));
+for(const service of ['Air Purifier Service','Water Purifier Service & Installation'])assert(C.baseSplit(service,'Filter replacement labour',299).ownAllowed);
 assert(r.ownProducts);assert.equal(r.pricing.products,0);assert.equal(r.price,299);assert(r.pricing.afterInspection);
 const clean=T.scope('Kitchen Cleaning','Complete kitchen cleaning');
 assert.equal(C.priceItem(clean,{price:1199,qty:1,ownProducts:true},T.quote(clean,{})).ownProducts,false);
