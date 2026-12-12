@@ -40,6 +40,7 @@ const BookingCare = (() => {
     const end=new Date(booking.care.premium.deadline),start=new Date(booking.date+'T00:00:00+05:30');
     const time=(booking.slot||'').match(/(\d+):(\d+)\s*(AM|PM)/i);
     if(time){const minutes=(Number(time[1])%12+(time[3].toUpperCase()==='PM'?12:0))*60+Number(time[2]);start.setTime(start.getTime()+(minutes+Math.max(60,...(booking.assignments||[]).map(a=>a.minutes||60)))*60000);}
+    if(booking.care.premium.availableAfter)start.setTime(+new Date(booking.care.premium.availableAfter));
     if(!Number.isFinite(+end)||!Number.isFinite(+start))return {allowed:false,label:'Claim details unavailable'};
     if(now<start)return {allowed:false,label:'Claims open after the scheduled visit'};
     if(now>end)return {allowed:false,label:'Claim deadline passed'};

@@ -1,73 +1,164 @@
-# Urban Company MVP
+# Urban Company MVP — Trust, Transparency & Service Bundles
 
-A responsive, buildless front-end based on the supplied desktop screenshot and mobile PDF. Includes service categories, search, service details, quantity controls, persistent cart, address editing, date/time scheduling, booking confirmation, history and cancellation.
+A graduation-project prototype inspired by Urban Company's website and mobile service catalogue. It preserves the supplied category layout and booking experience, then explores improvements to professional trust, task clarity, pricing, repeat visits and customer support.
 
-## Run
+**48 service routes · 178 service cards · 16 sample professionals · Netlify-ready · No dependencies**
 
-From this directory, run `python -m http.server 5173 --directory dist`, then open http://localhost:5173. No npm install or build is required.
+[Open the hosted prototype](https://urban-company-mvp-sonis.dotingepoch16.chatgpt.site/) · [Netlify deployment guide](docs/NETLIFY.md) · [Original proposal table](docs/proposal-reference.png)
 
-Bookings and addresses are stored in browser localStorage. This prototype does not connect to Urban Company, process payments, authenticate users, or dispatch professionals. Prices are illustrative. Reference imagery was extracted from the supplied screenshot.
+> This is an independent educational prototype, not an official Urban Company product. Bookings, payments, refunds, professionals and support handoffs are demonstrations. The hosted preview may require its owner's access; deploy your own copy on Netlify for an independent URL.
 
+## What this project changes
 
-## Reference update
+The reference interface is retained for the homepage, service categories, Salon & Spa preference screens and service listings. The added experiences focus on the problems identified in the project proposal: unclear scope, unexpected charges, unreliable assignment and support without ownership.
 
-The subsection update follows the supplied ten screenshots and 48-second recording:
+The table below maps the **user-supplied proposal** to what is actually implemented. It is not a claim that the current official Urban Company product lacks these features, or a verified comparison of competitors' policies. The original image repeats S5 and S8; suffixes below distinguish those rows.
 
-- Grouped category pop-ups with extracted service-specific imagery and an external close button.
-- Salon Luxe/Prime and spa Luxe/Prime/Ayurveda preference pages.
-- Three-column service pages with sticky category navigation, service cards, UC Promise and a persistent cart.
-- Detailed bathroom, kitchen, carpenter, electrician and geyser sections from the references.
-- Search within service pages, service details, browser back navigation and responsive layouts.
+| Proposal ID | User-identified problem | What this prototype adds | Status |
+| --- | --- | --- | --- |
+| S1 | Last-minute professional cancellation | Profiles show cancellation records; demo customer cancellation releases all reserved slots. Provider-triggered rescheduling and a real refund within 4–5 working days are not implemented. | Future provider-cancellation/refund workflow |
+| S2 | No timely replacement after cancellation | The proposed two-hour replacement guarantee is documented as a future experiment; no operational guarantee is claimed. | Planned |
+| S3 | Difficulty trusting or choosing a professional | Assigned professional cards, recent reviews, 90-day cancellation history, five favourites, available slots and multiple earned badges. | Interactive demo |
+| S4 | Disputes over what work is included or extra | Detailed inclusions, exclusions and preparation under every service; Customize on every cart line; task assistant and explicit effort-based add-ons. | Interactive demo |
+| S5a | Difficulty reporting misconduct | Report misconduct directly from a booking; create a linked ticket and send it to the human-review queue. | Interactive demo |
+| S5b | Complex work assigned without visible qualifications | Training records, skill levels, a Top-rated Expert ribbon, and specialist matching that excludes underqualified professionals. | Interactive demo |
+| S6 | Missed tasks or poor work after an expensive booking | Optional ₹0 premium revisit cover above ₹5,000; deadline before payment; ₹599 quality-check upgrade near the threshold; local revisit request. | Interactive demo |
+| S7 | Unexpected parts/labour costs or extra-work charges | Separate labour and product amounts, a saved task/price approval, inspection-quote notes and free-workmanship-correction policy on every service. | Interactive demo; no real charging |
+| S8a | Expensive products, cosmetics or replacement parts | Use my own product for eligible services; product allowance removed while labour stays unchanged; product choice saved in the booking. | Interactive demo |
+| S8b | Multiple booking, visit and convenience charges | Combine services within one category or across categories, repeat tasks at different times, confirm one booking ID, and show ₹0 additional visiting/convenience fees. | Interactive demo |
+| S9 | Unfair cancellation charges | Customer cancellation is recorded and releases appointments. Provider cancellation attribution, contact/arrival evidence and disputed-fee adjudication remain future work. | Partial / planned |
+| S10 | Unhelpful bot and loss of complaint history | Unique ticket IDs, guided answers, automatic fallback to human support, same-ticket grievance escalation, full message history and reopen flow. | Interactive demo; no live agents |
 
-Browser validation covered category menus, preference navigation, service section scrolling, details, cart totals, persisted cart changes across pages, image loading and mobile width. JavaScript syntax checks passed. Content beyond the supplied reference screens remains illustrative demo content.
+![Project problem-to-solution proposal table](docs/proposal-reference.png)
 
+## Explore the prototype
 
-## Completed MVP
+### Service catalogue and customization
 
-All 48 services in the visible category menus have populated service pages (178 service cards across the available tiers). Cards advertising multiple options now open an option picker; the selected option, quantity and price survive page changes and reloads. Native navigation includes all three product families. Home recommendations share their catalogue item keys and prices with service pages.
+- All 48 visible service routes have populated pages, including 178 cards across available tiers and 11 option pickers.
+- Category windows, Salon/Spa tier selection and bathroom/kitchen catalogue layouts follow the supplied screenshots.
+- Every service has an agreed task list, exclusions, preparation instructions and an estimated duration. Complete kitchen cleaning explicitly covers the sink, drainboard, taps, splash area and accessible empty area below the sink.
+- Every cart line can be customized with predefined extra tasks. The task assistant matches supported phrases, recognises included tasks and declines to silently price unknown work.
+- Add-on prices use extra minutes × skill rate + listed consumables; labour is rounded up to ₹5. Demo hourly rates are ₹240, ₹360 and ₹480 for trained, skilled and expert work.
+- The assistant is **rules-based**, not connected to a live AI model. No API key is required.
 
-Run `node tests/catalog.test.cjs` to check route coverage, option-to-cart mappings, reference prices and image files. Run `node --check dist/app.js`, `node --check dist/reference-data.js`, `node --check dist/catalog-complete.js` and `node --check dist/subsections.js` for syntax validation.
+### Service combinations and multiple visits
 
-Final browser checks passed for service search, empty search results, option selection, cart persistence after reload, checkout slot validation, booking confirmation, history, cancellation, Native navigation and mobile layout. No browser errors were reported.
+Select **Create a combination** from a service card or open **Dashboard → Build a service combination**. Choose tasks under the same category—such as Electrician, Plumbers and Carpenter—or mix categories.
 
-Service details not shown in the supplied references use illustrative catalogue entries and demo prices. This remains a front-end MVP with device-local bookings; there is no production account, payment or service-dispatch backend.
+In the cart, **Repeat at another time** creates a separate line for another visit. At checkout, choose **One shared time** or **Separate visit times**. Services with the same date/time are grouped into a visit; each assigned specialist's full task duration is reserved. Other scheduled bookings and the remaining visits are considered when checking availability.
 
-## Professional assignment prototype
+The result is one booking ID, one address, a consolidated price and a visit-by-visit schedule. Electrical and plumbing/carpentry work receive appropriately matched specialists. Repeated tasks can retain separate dates and times. Cancelling the parent demo booking releases all its visit reservations.
 
-- Checkout requires a date, available time and payment method (UPI, card or pay after service). Confirmation immediately assigns a suitable specialist and opens their profile summary, reviews and cancellation record.
-- Bookings now have a dedicated page and detail window with the same assigned professionals. Mixed-category carts receive multiple specialists.
-- Sixteen fictional profiles include photos, recent sample reviews, experience, completed service counts, on-time rates and a rolling 90-day cancellation record.
-- Five badge types have explicit eligibility rules: Zero Cancellation, Highest Satisfaction, Always On Time, Service Expert and Customer Favourite. Selecting a badge explains its criteria and filters related reviews.
-- Customers can save up to five favourites, inspect their slots for the next 30 days and start a booking from a selected slot. Available favourites are prioritised; an explicitly requested professional is never silently substituted.
-- Scheduling uses conservative demo visit durations and prevents overlapping assignments. Customer cancellation releases the reserved slot without changing the professional’s cancellation record. Earlier bookings remain visible, and retain their original data.
+Additional visiting fees and convenience fees are **₹0 in this prototype**, including separate visit times. This does not invent a saving against an official fee schedule. An explicitly selected inspection service remains a priced task; it is not silently removed or advertised as free.
 
-Run `node tests/professionals.test.cjs` for assignment, overlapping-slot, cancellation, date validation, favourite-limit and badge-rule checks. `node tests/catalog.test.cjs` validates the existing catalogue. Browser checks covered payment selection, assignment confirmation, profile/badge reviews, favourite persistence and limit, favourite-slot booking, cancellation and mobile layouts.
+### Professional trust
 
-Names, ratings, reviews, cancellation histories and availability are fictional demonstration data, explicitly identified in the interface. Portraits are locally bundled sample UI photos from [Random User Generator](https://randomuser.me/documentation), whose documentation describes their UI Faces source. The portrait IDs, in profile order, are men/32, men/11, women/44, women/68, women/65, women/49, men/46, men/75, men/52, men/60, men/22, men/57, men/34, men/64, men/81 and women/47. These pictures do not identify real Urban Company workers. No real financial details are requested and no payments or dispatches occur.
+- Sixteen fictional professionals with locally bundled sample portraits, reviews, experience, qualifications and cancellation records.
+- Badges: Zero Cancellation, Highest Satisfaction, Always On Time, Service Expert and Customer Favourite. Selecting a badge explains its criteria and filters related reviews.
+- Save up to five favourites and inspect available slots for the next 30 days.
+- A Top-rated Expert ribbon requires Level 3 skills, a rating of at least 4.9 and 100+ reviews.
+- Confirmation assigns professionals and displays them in both the confirmation window and the booking page. Complex work requires a qualified expert. Availability avoids overlapping assignments and honours eligible explicit preferences.
 
-## Detailed scopes, customization and qualifications
+### Price transparency and premium care
 
-All 178 service cards across 48 categories now have detailed included-task lists, exclusions, preparation instructions, scope units and estimated duration. Complete kitchen cleaning explicitly includes the sink bowl, rim, drainboard, taps, splash area and accessible empty area below the sink. Appliance-only services remain limited to the selected appliance. Consultation and inspection bookings clearly exclude execution work.
+Cart, checkout, booking cards and booking details show labour separately from parts/products/consumables. Catalogue totals stay unchanged until the customer selects an add-on, an upgrade or their own products. Base allocations are illustrative prototype calculations, not official invoices.
 
-Every cart item has a Customize button, including variant selections. Customers can choose relevant predefined extra tasks or describe work to the task assistant. The assistant matches supported phrases to the predefined task catalogue, identifies tasks already included, and declines to price unsupported requests. It is explicitly a **rules-based prototype estimator, not a connected AI model**. There is no external API call or secret in the browser. A production LLM integration would require a server, model credentials, approved pricing rules and validation against the supported task catalogue.
+**Use my own product** removes the relevant bundled product allowance and eligible personal-care add-on cosmetics without reducing labour. Repair customers can indicate that they will provide compatible parts; replacement parts that have not been quoted are not charged up front. Suitability is checked before use, and any new purchase requires approval.
 
-Add-ons use minutes × skill-level hourly rate + listed materials, with labour rounded up to ₹5. Demo hourly rates are ₹240 (trained), ₹360 (skilled) and ₹480 (expert). The UI shows the calculation, incremental price, updated total and added time before applying changes. Selected tasks apply per service unit; quantity adjustments, reloads and bookings preserve the breakdown. Included tasks cannot be charged again. The task list and approved add-ons are snapshotted into the booking.
+Every service includes this policy:
 
-Professional profiles now show fictional practical-training qualifications and skill levels. A gold Top-rated Expert ribbon appears above profiles with Level 3 skills, a rating of at least 4.9 and 100+ reviews. Complex bookings exclude underqualified professionals, even saved favourites. Internal chimney work routes to appliance specialists. Add-on time extends the reserved appointment window.
+> After inspection, your professional will quote parts/products and labour separately. Any extra work or charge requires your approval before work starts. Workmanship errors will be corrected at no cost to you.
 
-Validation: `node tests/customization.test.cjs`, `node tests/catalog.test.cjs`, `node tests/professionals.test.cjs` and JavaScript syntax checks. Browser checks covered sink inclusion, cabinet pricing, quantity changes, reload persistence, saved booking scope, an advanced chimney booking assigned to a Level 3 appliance expert, qualification display and mobile overflow. Browser console reported no errors in the final pass.
+Confirmed totals **strictly above ₹5,000** qualify for optional premium revisit cover at ₹0. A cart from ₹4,500 through ₹5,000 offers a **₹599-per-unit quality check**: 30 extra minutes with a Level 3 expert for the final task check and finishing adjustments. It is never added automatically. Removing the upgrade or supplying products recalculates eligibility.
 
+Premium cover includes one revisit for missed agreed tasks or poor work. It excludes new work, extra products, replacement parts and product defects. The deadline is **11:59 pm IST seven calendar days after the scheduled service date**; for a multi-visit bundle it follows the **final scheduled visit** and requests open after that visit. The deadline is shown before payment and saved in the booking. All bookings retain free correction of workmanship errors independently of premium eligibility.
 
-## Transparent pricing and premium care
+### Dashboard and accountable support
 
-Every service card and detailed scope includes the requested general policy: separate parts/products and labour quotes after inspection, explicit approval before any extra work or charge, and free correction of workmanship errors. Checkout asks the customer to approve the displayed task list and itemised total. There is no real inspection, charging or payment backend.
+The profile icon opens **Dashboard, Bookings, Help & support and Favourite professionals**. The dashboard shows upcoming bookings, saved professionals and open support tickets.
 
-Cart items, checkout, booking cards and booking details now show labour separately from parts/products/consumables. Existing catalogue totals are unchanged. Base allocations are illustrative: cosmetics generally 25% (10% for simple haircuts/grooming), painting supplies 40%, Native goods 90%, pest materials 20%, and routine cleaning consumables 10%. Repair/inspection prices are labour only, with replacement parts excluded and subject to a separate approved quote. Add-ons preserve their explicit effort/material calculations. Earlier bookings receive a labelled illustrative allocation without changing their original total.
+Help allows direct ticket creation, or a complaint can start from a specific booking. Each ticket receives a random, collision-checked ID such as `UC-TKT-20261213-HW86` and retains its linked booking, topic, timestamps, conversation and status history.
 
-Eligible salon, spa, repair and painting lines offer **Use my own product**. This removes the bundled product allowance, preserves labour, and removes cosmetic consumables from eligible personal-care add-ons. Standard tools and safety consumables remain included. Repair customers can indicate that they will supply compatible parts even when no parts have yet been quoted. Preferences and price components are saved in new bookings; reloads do not reapply discounts.
+The assistant gives defined guidance about price breakdowns and revisit policies. Unsupported or unresolved requests transfer to the human-support queue. Refund requests and professional-conduct reports go directly to human review. Customers can escalate the **same ticket** to a grievance officer, mark it resolved, or reply to reopen it. Reopening an escalated ticket preserves its officer queue.
 
-**Premium free revisit:** confirmed totals strictly above ₹5,000 qualify for optional cover at ₹0, selected by default. It covers one revisit for missed agreed tasks or poor work, not new tasks, extra products, replacement parts or product defects. The fixed deadline is 11:59 pm IST seven calendar days after the scheduled service date, prominently shown before payment and recalculated when the date changes. The request form opens after the scheduled visit, rejects expired/cancelled/duplicate claims, and stores a local demo request. All bookings retain free workmanship-error correction independently of premium eligibility.
+Human-support and grievance names are fictional demo assignments. No real employee receives messages, and no refund is approved or paid by this prototype.
 
-A cart from ₹4,500 through ₹5,000 opens an optional upgrade offer when adding a service. The ₹599-per-unit premium quality check adds 30 minutes per unit, requires a Level 3 expert, and takes that cart above the eligibility threshold. It is never added automatically. The upgraded scope and cost are saved; removing it or switching to customer products recalculates eligibility. This is a quality-check service charge, not a fee for the revisit.
+## Run locally
 
-Validation: `node tests/care.test.cjs` covers price reconciliation, savings/restoration/reload, repair approval, threshold boundaries, upgrades/removal and IST claim deadlines across a year boundary. Browser checks passed for the upgrade popup, product savings, customized salon pricing, pre-payment deadline updates, expert assignment, saved booking pricing, and the mobile cart with no horizontal overflow. No browser console errors were observed. All care policies, prices and claims are prototype terms, not official Urban Company guarantees.
+Install Node.js 22 or newer. No dependency installation or API credentials are required.
+
+```sh
+git clone https://github.com/ShateshSoni/Urban-Company-MVP.git
+cd Urban-Company-MVP
+npm start
+```
+
+Open `http://127.0.0.1:5174`.
+
+```sh
+npm test       # Syntax and behaviour checks
+npm run build # Same validation; dist/ is already the deployable build
+```
+
+## Deploy on Netlify
+
+Import this repository into Netlify. The included `netlify.toml` defines:
+
+| Setting | Value |
+| --- | --- |
+| Branch | `main` |
+| Base directory | Repository root |
+| Build command | `npm run build` |
+| Publish directory | `dist` |
+| Node version | `22` |
+| Secrets / environment variables | None required |
+
+See the [step-by-step deployment guide](docs/NETLIFY.md). For manual deployment, validate the project and upload the `dist` folder. URL-fragment routing supports refresh without a custom rewrite.
+
+## Project structure
+
+```text
+dist/
+  index.html                  Website entry point
+  app.js, subsections.js       Homepage, catalogue, service routes and cart
+  reference-data.js            Screenshot-based catalogue and categories
+  catalog-complete.js          Remaining catalogue, tiers and variants
+  scope-data.js, customize.js  Task scopes, add-ons and qualifications
+  professionals-data.js       Sample professionals and assignment rules
+  professionals.js            Profiles, favourites and booking views
+  care-data.js, care.js        Pricing, own products and premium revisit
+  bundle-data.js, bundles.js   Service combinations and visit scheduling
+  support-data.js, support.js  Dashboard, tickets, chat and escalation
+  *.css                       Responsive UI styles
+  assets/                     Bundled catalogue images and sample portraits
+tests/                        Catalogue, pricing, scheduling and support checks
+scripts/                      Dependency-free preview server and test runner
+docs/                         Netlify guide and supplied proposal table
+netlify.toml                  Netlify build and publish settings
+package.json                  Local preview, test and build commands
+```
+
+## Validation
+
+`npm test` runs JavaScript syntax checks and five behaviour suites covering:
+
+- Catalogue routes, variants, reference prices and bundled asset files.
+- Professional matching, skills, badges, favourite limits and appointment conflicts.
+- Detailed scopes, included-task protection and customization pricing.
+- Labour/product reconciliation, customer-product savings, premium thresholds, deadline boundaries and claim eligibility.
+- Service combinations, separate/repeated visits, parent cancellation, unique tickets, bot fallback, human/grievance escalation and reopening.
+
+Browser checks cover profile navigation, combination selection, three visits under one booking, repeated tasks, confirmation, linked ticket creation, human/grievance escalation with the same ID, refresh persistence and mobile layouts.
+
+## Prototype limits and next steps
+
+Data uses **localStorage on one browser and one domain**. There is no login, shared database, server-authoritative availability, live AI, payment gateway, refund engine, real support team or professional dispatch. Changing devices/domains or clearing browser data does not preserve records. The prototype is suitable for usability testing and a graduation presentation, not live service operations.
+
+Production work would require authentication, durable customer/booking/ticket storage, server-side pricing and reservation validation, payment/refund integrations, real staff queues, notification delivery and audited cancellation evidence. The S1, S2 and remaining S9 proposals above are future work.
+
+## Reference material and attribution
+
+The interface and catalogue were recreated from the user-supplied Urban Company screenshots, mobile reference PDF and recordings. Urban Company names, logos and reference imagery belong to their respective owners; this project does not claim affiliation or rights to those assets. The proposal image is included as supplied for project documentation, and its competitor examples have not been independently validated here.
+
+Sample portraits came from [Random User Generator](https://randomuser.me/documentation) for UI demonstration. Profile names, qualifications, ratings, reviews, cancellations and support staff are fictional, and these portraits do not identify actual Urban Company employees. The locally bundled portrait IDs are men/32, men/11, women/44, women/68, women/65, women/49, men/46, men/75, men/52, men/60, men/22, men/57, men/34, men/64, men/81 and women/47.

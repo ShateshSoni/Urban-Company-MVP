@@ -12,7 +12,7 @@ for(const serviceName of [...new Set(categories.flatMap(c=>c[1]))]){
   }
 }
 function scopeForKey(key,item=cart[key]){
-  return scopeCatalog.get(key)||TaskScope.scope(key.split('::')[0].split('|')[0],item?.name||catalog[key.split('|')[0]]?.[key.split('|')[1]]?.[0]||'Selected service');
+  return scopeCatalog.get(item?.catalogKey||key)||TaskScope.scope(key.split('::')[0].split('|')[0],item?.name||catalog[key.split('|')[0]]?.[key.split('|')[1]]?.[0]||'Selected service');
 }
 function upgradeCartItem(key,item){
   const scope=scopeForKey(key,item),basePrice=item.listBasePrice??item.basePrice??item.price;

@@ -101,7 +101,7 @@ const ProSystem = (() => {
     if(!Number.isFinite(+appointment)||dateKey(appointment)!==date||appointment<=now||date>addDays(30,now)||start+duration>21*60)return false;
     // Some sample professionals have a shorter working day.
     if(Number(p.id.slice(1))%2===0&&start<11*60)return false;
-    return !bookings.some(b=>!b.cancelled&&b.date===date&&(b.assignments||[]).some(a=>a.professionalId===p.id&&start<minutes(b.slot)+(a.minutes||120)&&start+duration>minutes(b.slot)));
+    return !bookings.filter(b=>!b.cancelled).flatMap(b=>b.visits||[b]).some(b=>b.date===date&&(b.assignments||[]).some(a=>a.professionalId===p.id&&start<minutes(b.slot)+(a.minutes||120)&&start+duration>minutes(b.slot)));
   }
   function assign(requirements,date,time,bookings=[],favourites=[],preferred='',now=new Date()) {
     if(!requirements.length)return null;
