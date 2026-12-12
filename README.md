@@ -31,3 +31,16 @@ Run `node tests/catalog.test.cjs` to check route coverage, option-to-cart mappin
 Final browser checks passed for service search, empty search results, option selection, cart persistence after reload, checkout slot validation, booking confirmation, history, cancellation, Native navigation and mobile layout. No browser errors were reported.
 
 Service details not shown in the supplied references use illustrative catalogue entries and demo prices. This remains a front-end MVP with device-local bookings; there is no production account, payment or service-dispatch backend.
+
+## Professional assignment prototype
+
+- Checkout requires a date, available time and payment method (UPI, card or pay after service). Confirmation immediately assigns a suitable specialist and opens their profile summary, reviews and cancellation record.
+- Bookings now have a dedicated page and detail window with the same assigned professionals. Mixed-category carts receive multiple specialists.
+- Sixteen fictional profiles include photos, recent sample reviews, experience, completed service counts, on-time rates and a rolling 90-day cancellation record.
+- Five badge types have explicit eligibility rules: Zero Cancellation, Highest Satisfaction, Always On Time, Service Expert and Customer Favourite. Selecting a badge explains its criteria and filters related reviews.
+- Customers can save up to five favourites, inspect their slots for the next 30 days and start a booking from a selected slot. Available favourites are prioritised; an explicitly requested professional is never silently substituted.
+- Scheduling uses conservative demo visit durations and prevents overlapping assignments. Customer cancellation releases the reserved slot without changing the professional’s cancellation record. Earlier bookings remain visible, and retain their original data.
+
+Run `node tests/professionals.test.cjs` for assignment, overlapping-slot, cancellation, date validation, favourite-limit and badge-rule checks. `node tests/catalog.test.cjs` validates the existing catalogue. Browser checks covered payment selection, assignment confirmation, profile/badge reviews, favourite persistence and limit, favourite-slot booking, cancellation and mobile layouts.
+
+Names, ratings, reviews, cancellation histories and availability are fictional demonstration data, explicitly identified in the interface. Portraits are locally bundled sample UI photos from [Random User Generator](https://randomuser.me/documentation), whose documentation describes their UI Faces source. The portrait IDs, in profile order, are men/32, men/11, women/44, women/68, women/65, women/49, men/46, men/75, men/52, men/60, men/22, men/57, men/34, men/64, men/81 and women/47. These pictures do not identify real Urban Company workers. No real financial details are requested and no payments or dispatches occur.
