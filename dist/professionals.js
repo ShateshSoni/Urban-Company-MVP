@@ -95,6 +95,7 @@ function completeBooking(e){
   const assignments=ProSystem.assign(ProSystem.requirements(cart),d.date,slot,bookings,favourites,d.preferred);
   if(!assignments){renderCheckoutSlots();error.textContent='That slot is no longer available. Please select another time.';return;}
   const b={id:'UC-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,5).toUpperCase(),name:d.name.trim(),address:d.address.trim(),date:d.date,slot,payment:d.payment,paymentStatus:'Demo — not charged',total:total(),items:Object.entries(cart).map(([key,x])=>({...x,key})),assignments,createdAt:new Date().toISOString()};
+  b.care=BookingCare.snapshot(b.items,b.date,checkoutDraft.premiumEnabled!==false);
   bookings.unshift(b);localStorage.setItem('uc-bookings',JSON.stringify(bookings));cart={};save();checkoutDraft={};showBookingDetails(b.id,true);
   if(document.body.classList.contains('account-mode')&&accountTab==='bookings')renderAccountContent();
 }

@@ -1,0 +1,62 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),c=vm.createContext({Date});
+for(const f of ['scope-data.js','care-data.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',f),'utf8'),c);
+const {T,C}=vm.runInContext('({T:TaskScope,C:BookingCare})',c);
+const scope=T.scope('Salon for Women','Hydrating facial');
+const item={name:'Hydrating facial',price:1200,qty:2,customization:{selections:{mask:1,head:1}}};
+const quote=T.quote(scope,item.customization.selections);
+const bundled=C.priceItem(scope,item,quote),own=C.priceItem(scope,{...bundled,ownProducts:true},quote);
+assert.equal(bundled.pricing.labour,own.pricing.labour,'Own products must never remove labour');
+assert(own.price<bundled.price);assert.equal(own.price,own.pricing.labour+own.pricing.products);
+assert.equal(C.totals([own]).total,own.price*2);
+const restored=C.priceItem(scope,{...own,ownProducts:false},quote);
+assert.equal(restored.price,bundled.price,'Switching products must restore the exact original total');
+const reloaded=C.priceItem(scope,JSON.parse(JSON.stringify(own)),quote);
+assert.equal(reloaded.price,own.price,'Reload must not apply the discount twice');
+const repair=T.scope('AC Service & Repair','AC inspection');
+const r=C.priceItem(repair,{price:299,qty:1,ownProducts:true},T.quote(repair,{}));
+assert(r.ownProducts);assert.equal(r.pricing.products,0);assert.equal(r.price,299);assert(r.pricing.afterInspection);
+const clean=T.scope('Kitchen Cleaning','Complete kitchen cleaning');
+assert.equal(C.priceItem(clean,{price:1199,qty:1,ownProducts:true},T.quote(clean,{})).ownProducts,false);
+assert.equal(C.eligible(5000),false);assert.equal(C.eligible(5001),true);
+assert(C.near(4500)&&C.near(5000)&&!C.near(4499)&&!C.near(5001));
+const large=C.priceItem(clean,{price:4999,qty:1,qualityUpgrade:true},T.quote(clean,{}));
+assert.equal(large.price,5598);assert.equal(large.skillLevel,3);assert.equal(large.customization.minutes,30);assert(C.eligible(large.price));
+assert.equal(large.pricing.labour+large.pricing.products,large.price);
+const removed=C.priceItem(clean,{...large,qualityUpgrade:false},T.quote(clean,{}));assert.equal(removed.price,4999);assert(!C.eligible(removed.price));
+const premium=C.snapshot([large],'2026-12-30');
+assert.equal(premium.premium.deadline,'2027-01-06T18:29:59.999Z');assert.equal(premium.premium.fee,0);
+assert(!C.snapshot([large],'2026-12-30',false).premium.enabled);
+assert(!C.snapshot([{price:5000,qty:1}],'2026-12-30').premium.eligible);
+const b={date:'2026-12-30',slot:'9:00 AM',assignments:[{minutes:150}],care:premium};
+assert(!C.claimState(b,new Date('2026-12-30T04:30:00Z')).allowed,'Cannot claim during scheduled work');
+assert(C.claimState(b,new Date('2026-12-30T06:00:00Z')).allowed);
+assert(C.claimState(b,new Date('2027-01-06T18:29:59Z')).allowed);
+assert(!C.claimState(b,new Date('2027-01-06T18:30:00Z')).allowed);
+assert(!C.claimState({...b,cancelled:true},new Date('2027-01-01')).allowed);
+assert(!C.claimState({...b,revisitClaim:{reason:'Missed task'}},new Date('2027-01-01')).allowed);
+assert(C.policy.includes('approval before work starts')&&C.policy.includes('at no cost'));
+vm.runInContext(fs.readFileSync(path.join(root,'dist/app.js'),'utf8').split('function read(')[0],c);
+for(const f of ['reference-data.js','catalog-complete.js','professionals-data.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',f),'utf8'),c);
+vm.runInContext('let cart={};',c);
+vm.runInContext(fs.readFileSync(path.join(root,'dist/customize.js'),'utf8').split('for(const [key,item] of Object.entries(cart))')[0],c);
+const {categories,servicePages,tierPages,upgradeCartItem:enrich}=vm.runInContext('({categories,servicePages,tierPages,upgradeCartItem})',c);
+let checked=0;
+for(const service of new Set(categories.flatMap(c=>c[1]))){
+  for(const [tier,page] of Object.entries(tierPages[service]||{'':servicePages[service]})){
+    page.groups.flatMap(g=>g[2]).forEach((card,index)=>{
+      const key=service+'::reference'+(tier?':'+tier:'')+'|'+index;
+      const line=enrich(key,{name:card.title,price:card.price,qty:1});
+      assert.equal(line.price,card.price,'Existing reference price must not change: '+card.title);
+      assert.equal(line.price,line.pricing.labour+line.pricing.products);
+      const own=enrich(key,{...line,ownProducts:true}),restored=enrich(key,{...own,ownProducts:false});
+      assert.equal(own.pricing.labour,line.pricing.labour);
+      assert.equal(restored.price,card.price);
+      assert.equal(enrich(key,own).price,own.price);
+      checked++;
+    });
+  }
+}
+assert.equal(checked,178);
+console.log('PASS: labour/product reconciliation, own-product savings and reload, repair parts approval, strict premium threshold, optional upgrade/removal, IST deadline, claim window, cancellation and duplicate-claim protection.');
+console.log('PASS: all 178 original catalogue totals preserved through cart enrichment, own-product selection/restoration and reload.');
