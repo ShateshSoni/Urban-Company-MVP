@@ -36,7 +36,7 @@ function renderProfessionalSlots(){
   const p=professionalById(profileContext?.id);if(!p)return;
   const matching=ProSystem.requirements(cart).filter(r=>p.skills.includes(r.group));
   const duration=matching.reduce((a,r)=>a+r.minutes,0)||120;
-  const available=ProSystem.times.filter(t=>ProSystem.isAvailable(p,profileContext.date,t,bookings,duration));
+  const available=matching.some(r=>p.skillLevel<(r.level||1))?[]:ProSystem.times.filter(t=>ProSystem.isAvailable(p,profileContext.date,t,bookings,duration));
   $('#professional-slots').innerHTML=available.length?`<div class="slot-grid">${available.map(t=>`<button class="slot" data-pro-slot="${t}" data-pro-id="${p.id}">${t}</button>`).join('')}</div>`:'<div class="availability-empty">No slots available on this date. Please choose another day.</div>';
 }
 
@@ -71,7 +71,7 @@ function showBookingDetails(id,assigned=false){
 function captureCheckout(){const form=$('#booking-form');if(!form)return;const data=new FormData(form);checkoutDraft={...checkoutDraft,name:data.get('name')||'',address:data.get('address')||'',date:data.get('date')||'',payment:data.get('payment')||'',preferred:data.get('preferred')||'',slot};}
 checkout=function(){
   if(!Object.keys(cart).length){showCart();return;}
-  const requirements=ProSystem.requirements(cart),matching=ProSystem.roster.filter(p=>requirements.some(r=>p.skills.includes(r.group)));
+  const requirements=ProSystem.requirements(cart),matching=ProSystem.roster.filter(p=>requirements.some(r=>p.skills.includes(r.group)&&p.skillLevel>=(r.level||1)));
   const validPreferred=matching.some(p=>p.id===checkoutDraft.preferred)?checkoutDraft.preferred:'';
   checkoutDraft={...checkoutDraft,preferred:validPreferred,date:checkoutDraft.date>=ProSystem.dateKey()&&checkoutDraft.date<=ProSystem.addDays(30)?checkoutDraft.date:ProSystem.addDays(1)};
   slot=checkoutDraft.slot||'';
@@ -83,7 +83,7 @@ function renderCheckoutSlots(){
   const form=$('#booking-form');if(!form)return;const data=new FormData(form),requirements=ProSystem.requirements(cart);
   const available=ProSystem.times.filter(t=>ProSystem.assign(requirements,data.get('date'),t,bookings,favourites,data.get('preferred')));
   if(!available.includes(slot))slot='';
-  $('#checkout-slots').innerHTML=available.length?`<div class="slot-grid">${ProSystem.times.map(t=>`<button type="button" class="slot ${t===slot?'selected':''}" data-slot="${t}" ${available.includes(t)?'':'disabled'}>${t}</button>`).join('')}</div>`:'<div class="availability-empty">No matching professionals are available. Try another date or choose automatic matching.</div>';
+  $('#checkout-slots').innerHTML=available.length?`<div class="slot-grid">${ProSystem.times.map(t=>`<button type="button" class="slot ${t===slot?'selected':''}" data-slot="${t}" ${available.includes(t)?'':'disabled'}>${t}</button>`).join('')}</div>`:'<div class="availability-empty">No qualified professionals are available for this scope and time. Try another date or automatic matching. For work over 12 hours, reduce the quantity or split it into separate bookings.</div>';
 }
 function completeBooking(e){
   e.preventDefault();captureCheckout();const d=checkoutDraft,error=$('#slot-error');

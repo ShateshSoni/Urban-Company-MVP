@@ -32,10 +32,22 @@ const ProSystem = (() => {
     maintenance: ['Fixed the issue carefully and checked the fitting twice.', 'Arrived with the right tools and left the area clean.'],
     upgrade: ['Protected the furniture and paid attention to the final finish.', 'Discussed the scope clearly and kept the work area tidy.']
   };
+  const training={
+    cleaning:['Surface and fabric care','Machine cleaning and hygiene','Scope review and customer handover'],
+    beauty:['Skin and hair consultation','Salon hygiene and product suitability','Precision grooming and occasion styling'],
+    spa:['Massage technique and pressure control','Client comfort and suitability screening','Linen hygiene and aftercare'],
+    men:['Haircut and beard finishing','Massage and grooming technique','Tool hygiene and consultation'],
+    pest:['Pest identification and treatment planning','Product handling and site precautions','Customer aftercare and follow-up planning'],
+    tech:['Appliance diagnosis and servicing','Electrical isolation and installation checks','Fault testing and customer handover'],
+    maintenance:['Plumbing fixtures and leak checks','Carpentry alignment and assembly','Mounting, stability and finish checks'],
+    upgrade:['Surface assessment and preparation','Painting, polishing and finish control','Minor surface repair and protection planning']
+  };
   const roster = seeds.map((s, i) => ({
     id: 'p'+(i+1), name:s[0], skills:s[1].split(','), rating:s[2], reviewCount:s[3],
     completed:s[4], cancellations:s[5], onTime:s[6], repeat:s[7], experience:s[8],
     recentJobs:72+i*3, photo:'assets/professionals/p'+(i+1)+'.jpg',
+    skillLevel:s[2]>=4.9?3:2,
+    qualifications:[...new Set(s[1].split(',').flatMap(skill=>training[skill]))],
     languages:i%3===0?'Hindi, English':'Hindi',
     reviews:[
       {name:'Riya M.',stars:5,days:2,tag:'quality',text:serviceComments[s[1].split(',')[0]][0]},
@@ -55,11 +67,11 @@ const ProSystem = (() => {
   ];
   function groupForService(name) {
     const n=name.toLowerCase();
-    if(/cockroach|termite|bed bugs|gap sealing/.test(n))return 'pest';
+    if(/cockroach|termite|bed bugs/.test(n))return 'pest';
     if(/spa for women/.test(n))return 'spa';
     if(/salon for men|massage for men/.test(n))return 'men';
     if(/salon for women|hair studio|makeup/.test(n))return 'beauty';
-    if(/wall panel|wall makeover|painting|waterproofing|wood|grouting|marble/.test(n))return 'upgrade';
+    if(/wall panel|wall makeover|painting|waterproofing|wood|grouting|marble|gap sealing/.test(n))return 'upgrade';
     if(/plumb|carpenter|furniture/.test(n))return 'maintenance';
     if(/repair|appliance|ac |purifier|geyser|cooler|electrician|festival|fan installation|native/.test(n))return 'tech';
     return 'cleaning';
@@ -68,12 +80,13 @@ const ProSystem = (() => {
     const result = new Map();
     for(const [key,item] of Object.entries(cart)) {
       const service=key.split('::')[0].split('|')[0];
-      const group=groupForService(service);
-      if(!result.has(group))result.set(group,{group,services:[],minutes:0});
+      const group=item.serviceGroup||groupForService(service);
+      if(!result.has(group))result.set(group,{group,services:[],minutes:0,level:1});
       const r=result.get(group);if(!r.services.includes(service))r.services.push(service);
       // Conservative demo appointment windows, reserved for each specialist.
       const duration=/full home|full home painting|wall panels/i.test(service)?360:/painting|living|kitchen/i.test(service)?180:120;
-      r.minutes=Math.min(480,r.minutes+duration*item.qty);
+      r.minutes+=((item.serviceMinutes||duration)+(item.customization?.minutes||0))*item.qty;
+      r.level=Math.max(r.level,item.skillLevel||1);
     }
     return [...result.values()];
   }
@@ -93,7 +106,7 @@ const ProSystem = (() => {
   function assign(requirements,date,time,bookings=[],favourites=[],preferred='',now=new Date()) {
     if(!requirements.length)return null;
     const options=requirements.map(r=>{
-      const candidates=roster.filter(p=>p.skills.includes(r.group)&&isAvailable(p,date,time,bookings,r.minutes,now));
+      const candidates=roster.filter(p=>p.skills.includes(r.group)&&p.skillLevel>=(r.level||1)&&isAvailable(p,date,time,bookings,r.minutes,now));
       candidates.sort((a,b)=>(Number(b.id===preferred)-Number(a.id===preferred))||(Number(favourites.includes(b.id))-Number(favourites.includes(a.id)))||(b.rating-a.rating));
       return {requirement:r,candidates};
     }).sort((a,b)=>a.candidates.length-b.candidates.length);
